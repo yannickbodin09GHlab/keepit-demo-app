@@ -1,10 +1,19 @@
+const crypto = require('crypto');
+
 function login(username, password) {
   if (!username || !password) throw new Error('Missing credentials');
-  return { token: 'demo-token-123', user: username };
+  const token = crypto.randomBytes(32).toString('hex');
+  return { token, user: username, expiresAt: Date.now() + 3600000 };
 }
 
 function logout(token) {
-  return { success: true, token: null };
+  if (!token) throw new Error('No token provided');
+  return { success: true, token: null, loggedOutAt: new Date().toISOString() };
 }
 
-module.exports = { login, logout };
+function validateToken(token) {
+  if (!token) return false;
+  return token.length === 64;
+}
+
+module.exports = { login, logout, validateToken };
